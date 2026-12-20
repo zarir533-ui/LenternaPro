@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lanterna — Библиотека классики и тихая читалка</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --surface: #efe8d8;
+    --card: #fbf8f1;
+    --text: #2c2620;
+    --muted: #6e6357;
+    --border: #dfd5c3;
+    --accent: #8b5a2b;
+    --accent-hover: #6f4620;
+    --shadow: 0 4px 16px rgba(44, 38, 32, 0.06);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-reader: Georgia, "Times New Roman", serif;
+    --reader-size: 19px;
+    --reader-lh: 1.75;
+    --reader-width: 720px;
+  }
+
+  [data-theme="light"] {
+    --bg: #fafafa;
+    --surface: #f0f0f0;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --muted: #66666e;
+    --border: #e2e2e6;
+    --accent: #2b5b84;
+    --accent-hover: #1e4261;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161618;
+    --surface: #202024;
+    --card: #242429;
+    --text: #e4e2dd;
+    --muted: #9a968e;
+    --border: #323238;
+    --accent: #d49b63;
+    --accent-hover: #e5b07b;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    transition: background 0.25s, color 0.25s;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-danger {
+    color: #c0392b;
+    border-color: transparent;
+    background: transparent;
+    padding: 6px 10px;
+  }
+
+  .btn-danger:hover {
+    background: rgba(192, 57, 43, 0.1);
+  }
+
+  /* Main Container */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 32px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--surface);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .hero p {
+    color: var(--muted);
+    max-width: 620px;
+    font-size: 1.05rem;
+  }
+
+  /* Controls Bar */
+  .controls-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .search-sort-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .select-control {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .tab:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Grid */
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .book-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+  }
+
+  .book-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .book-meta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .book-genre-tag {
+    background: var(--surface);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .fav-btn {
+    background: none;
+    border: none;
+    font-size: 1.15rem;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 2px 4px;
+    line-height: 1;
+  }
+
+  .fav-btn.active {
+    color: #d97706;
+  }
+
+  .book-title {
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .book-author {
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .book-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-progress-bar {
+    height: 4px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .book-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.2s;
+  }
+
+  .book-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Reader View */
+  #readerView {
+    display: none;
+  }
+
+  .reader-toolbar {
+    position: sticky;
+    top: 61px;
+    z-index: 15;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .reader-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: transparent;
+    z-index: 50;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.1s;
+  }
+
+  .reader-container {
+    max-width: var(--reader-width);
+    margin: 0 auto;
+    transition: max-width 0.2s;
+  }
+
+  .reader-header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reader-book-author {
+    color: var(--accent);
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+
+  .reader-book-title {
+    font-family: Georgia, serif;
+    font-size: 1.9rem;
+    margin-bottom: 12px;
+  }
+
+  .chapter-selector {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    max-width: 100%;
+    cursor: pointer;
+  }
+
+  .reader-content {
+    font-family: var(--font-reader);
+    font-size: var(--reader-size);
+    line-height: var(--reader-lh);
+    margin-bottom: 40px;
+  }
+
+  .reader-content p {
+    margin-bottom: 1.15em;
+    text-indent: 1.5em;
+  }
+
+  .reader-content p:first-child {
+    text-indent: 0;
+  }
+
+  .reader-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .reader-status {
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .modal-header h3 {
+    font-size: 1.2rem;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  .form-control {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .form-control:focus {
+    border-color: var(--accent);
+  }
+
+  textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .file-drop {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .file-drop:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+    grid-column: 1 / -1;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+    .reader-toolbar {
+      top: 56px;
+    }
+  }
+</style>
+</head>
+<body data-theme="sepia">
+
+<div class="progress-track" id="progressTrack" style="display:none;">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<header>
+  <div class="brand" id="logoBtn" title="На главную">
+    <span class="brand-icon">L</span>
+    <span>Lanterna</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="exportBtn" title="Сохранить резервную копию библиотеки">Экспорт</button>
+    <button class="btn" id="importBtn" title="Загрузить резервную копию JSON">Импорт</button>
+    <input type="file" id="importInput" accept=".json" style="display:none;">
+    <button class="btn" id="themeBtn">Тема: Сепия</button>
+    <button class="btn btn-primary" id="openAddModalBtn">+ Добавить книгу</button>
+  </div>
+</header>
+
+<main>
+  <!-- LIBRARY VIEW -->
+  <section id="libraryView">
+    <div class="hero">
+      <span class="badge">Бесплатная библиотека классики</span>
+      <h1>Читайте великие книги в тишине.</h1>
+      <p>Уютная читальня без регистрации, рекламы и лишнего шума. Выберите книгу ниже или загрузите свой файл (.txt или .fb2).</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="search-sort-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию, автору или описанию...">
+        <select id="sortSelect" class="select-control">
+          <option value="default">По умолчанию</option>
+          <option value="title">По названию (А–Я)</option>
+          <option value="author">По автору (А–Я)</option>
+          <option value="year">По году издания</option>
+        </select>
+      </div>
+
+      <div class="tabs" id="genreTabs">
+        <button class="tab active" data-genre="Все">Все книги</button>
+        <button class="tab" data-genre="Избранное">★ Избранное</button>
+        <button class="tab" data-genre="Классика">Классика</button>
+        <button class="tab" data-genre="Мистика и детектив">Мистика и детектив</button>
+        <button class="tab" data-genre="Приключения">Приключения</button>
+        <button class="tab" data-genre="Мои книги">Мои книги</button>
+      </div>
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+  </section>
+
+  <!-- READER VIEW -->
+  <section id="readerView">
+    <div class="reader-toolbar">
+      <button class="btn" id="backToLibBtn">← В библиотеку</button>
+      <div class="reader-controls">
+        <button class="btn" id="fontDecBtn" title="Уменьшить шрифт">A−</button>
+        <button class="btn" id="fontIncBtn" title="Увеличить шрифт">A+</button>
+        <button class="btn" id="fontFamilyBtn" title="Переключить шрифт">Шрифт: С засечками</button>
+        <button class="btn" id="lineHeightBtn" title="Межстрочный интервал">Интервал: 1.75</button>
+        <button class="btn" id="widthBtn" title="Ширина колонки">Ширина: Средняя</button>
+      </div>
+    </div>
+
+    <div class="reader-container">
+      <div class="reader-header">
+        <div class="reader-book-author" id="readerAuthor"></div>
+        <h1 class="reader-book-title" id="readerTitle"></h1>
+        <select id="chapterSelect" class="chapter-selector"></select>
+      </div>
+
+      <article class="reader-content" id="readerContent"></article>
+
+      <div class="reader-nav">
+        <button class="btn" id="prevChapterBtn">← Назад</button>
+        <div class="reader-status" id="readerStatus">Глава 1 из 1 • 0%</div>
+        <button class="btn btn-primary" id="nextChapterBtn">Дальше →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Lanterna Reader — произведения в общественном достоянии и личная библиотека.
+</footer>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-backdrop" id="bookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Добавить свою книгу</h3>
+      <button class="btn" id="closeModalBtn">✕</button>
+    </div>
+
+    <form id="bookForm">
+      <input type="hidden" id="editBookId">
+      <div class="form-group">
+        <label for="bookTitleInput">Название книги *</label>
+        <input type="text" id="bookTitleInput" class="form-control" required placeholder="Например: Мастер и Маргарита">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bookAuthorInput">Автор *</label>
+          <input type="text" id="bookAuthorInput" class="form-control" required placeholder="Михаил Булгаков">
+        </div>
+        <div class="form-group">
+          <label for="bookGenreInput">Жанр</label>
+          <select id="bookGenreInput" class="form-control">
+            <option value="Классика">Классика</option>
+            <option value="Мистика и детектив">Мистика и детектив</option>
+            <option value="Приключения">Приключения</option>
+            <option value="Мои книги">Другое / Мои книги</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bookYearInput">Год издания</label>
+          <input type="number" id="bookYearInput" class="form-control" placeholder="2026">
+        </div>
+        <div class="form-group">
+          <label for="bookDescInput">Краткое описание</label>
+          <input type="text" id="bookDescInput" class="form-control" placeholder="О чём эта книга...">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Загрузить из файла (.txt или .fb2)</label>
+        <div class="file-drop" id="fileDropZone">
+          Нажмите, чтобы выбрать файл .txt или .fb2 с компьютера
+          <input type="file" id="bookFileInput" accept=".txt,.fb2,.xml" style="display:none;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="bookTextInput">Текст книги * (разделяйте главы строкой вида «Глава 1» или «Часть 1»)</label>
+        <textarea id="bookTextInput" class="form-control" required placeholder="Вставьте текст книги или загрузите файл выше..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn" id="cancelModalBtn">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить и открыть</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Safe Storage Wrapper (works even under file:// in strict browsers)
+  const memStore = {};
+  const storage = {
+    get(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return key in memStore ? memStore[key] : fallback;
+      }
+    },
+    set(key, val) {
+      memStore[key] = val;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+  };
+
+  // Built-in Classic Books
+  const DEFAULT_BOOKS = [
+    {
+      id: "pride",
+      title: "Гордость и предубеждение",
+      author: "Джейн Остин",
+      year: 1813,
+      genre: "Классика",
+      desc: "Остроумный роман о любви, гордости, общественных предрассудках и первых впечатлениях в старой Англии.",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Глава 1",
+          text: "Всеобщее признание имеет истина, что молодой человек, располагающий значительными средствами, должен подыскивать себе жену.
+
+Как бы мало ни были известны при первом появлении такого человека в окрестности его чувства или намерения, эта истина настолько прочно овладевает умами окружающих семейств, что на него сразу начинают смотреть как на законную добычу той или иной из их дочерей.
+
+— Дорогой мистер Беннет, — сказала однажды его супруга, — слышали ли вы, что Недерфилд-парк наконец-то сдан внаём?
+
+Мистер Беннет ответил, что не слышал.
+
+— А между тем это так, — продолжала она, — миссис Лонг только что была здесь и всё мне рассказала.
+
+Мистер Беннет не ответил ни слова.
+
+— Разве вам не хочется узнать, кто его снял? — с нетерпением воскликнула жена.
+
+— Вы хотите мне это сообщить, а я не имею ничего против того, чтобы выслушать."
+        },
+        {
+          title: "Глава 2",
+          text: "Мистер Беннет был одним из первых, кто нанёс визит мистеру Бингли. Он с самого начала собирался это сделать, хотя до последней минуты уверял жену, что не пойдёт; и до самого вечера после посещения она оставалась в полном неведении.
+
+Узнала же она об этом следующим образом. Наблюдая за тем, как вторая её дочь, Элизабет, отделывает шляпку, мистер Беннет внезапно обратился к ней:
+
+— Надеюсь, Лиззи, мистеру Бингли она понравится.
+
+— Мы никогда не сможем узнать, что нравится мистеру Бингли, — с обидой сказала мать, — раз мы у него не бываем.
+
+— Но вы забываете, маменька, — заметила Элизабет, — что мы встретимся с ним на балах, а миссис Лонг обещала нас представить.
+
+— Не верю я миссис Лонг. У неё у самой две племянницы. Она эгоистичная, лицемерная женщина, и я о ней самого невысокого мнения."
+        }
+      ]
+    },
+    {
+      id: "frankenstein",
+      title: "Франкенштейн",
+      author: "Мэри Шелли",
+      year: 1818,
+      genre: "Мистика и детектив",
+      desc: "Молодой учёный Виктор Франкенштейн решается постичь тайну мироздания и вдохнуть жизнь в неживую материю.",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Глава 1",
+          text: "Я родом из Женевы, и моя семья принадлежит к числу самых уважаемых в этой республике. Мои предки на протяжении многих лет были советниками и синдиками, а отец мой занимал с честью и достоинством несколько высоких государственных должностей.
+
+С юных лет меня манили тайны природы. В то время как сверстники увлекались играми, я жадно читал труды древних натурфилософов, ища в них ключ к сокровенным законам жизни и смерти."
+        },
+        {
+          title: "Глава 2",
+          text: "В одну унылую ноябрьскую ночь я увидел завершение моих трудов. С тревогой, граничащей с исступлением, я разложил вокруг себя инструменты, надеясь влить искру жизни в бездушное существо, лежавшее у моих ног.
+
+Был уже первый час ночи; дождь уныло стучал в стёкла, и свеча почти догорела, когда при её тусклом, угасающем свете я увидел, как открылись тусклые жёлтые глаза существа."
+        }
+      ]
+    },
+    {
+      id: "sherlock",
+      title: "Приключения Шерлока Холмса",
+      author: "Артур Конан Дойл",
+      year: 1892,
+      genre: "Мистика и детектив",
+      desc: "Знаменитые расследования гениального сыщика с Бейкер-стрит и его верного друга доктора Ватсона.",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Скандал в Богемии",
+          text: "Для Шерлока Холмса она всегда оставалась «той самой женщиной». Я редко слышал, чтобы он называл её иначе. В его глазах она затмевала всех остальных представительниц своего пола.
+
+Нельзя сказать, чтобы он испытывал к Ирэн Адлер нечто похожее на любовь. Всякие чувства, и в особенности любовь, были чужды его холодному, точному, но удивительно уравновешенному уму. И всё же для него существовала лишь одна женщина — покойная Ирэн Адлер, оставившая по себе сомнительную и загадочную память."
+        }
+      ]
+    },
+    {
+      id: "treasure",
+      title: "Остров сокровищ",
+      author: "Роберт Льюис Стивенсон",
+      year: 1883,
+      genre: "Приключения",
+      desc: "Юный Джим Хокинс находит карту пиратских кладов капитана Флинта и отправляется в опасное плавание.",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Старый морской волк",
+          text: "Сквайр Трелони, доктор Ливси и другие джентльмены попросили меня написать всё, что я знаю об Острове сокровищ, с самого начала и до конца, ничего не утаивая, кроме географического положения острова, так как там ещё остались сокровища.
+
+Я берусь за перо в 17.. году и возвращаюсь к тому времени, когда у моего отца был трактир «Адмирал Бенбоу» и когда в этом трактире поселился старый загорелый моряк с сабельным шрамом на щеке."
+        }
+      ]
+    },
+    {
+      id: "onegin",
+      title: "Евгений Онегин",
+      author: "Александр Пушкин",
+      year: 1833,
+      genre: "Классика",
+      desc: "Роман в стихах о жизни русского дворянства, дружбе, разочаровании и искренней любви.",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Глава первая",
+          text: "«Мой дядя самых честных правил,
+Когда не в шутку занемог,
+Он уважать себя заставил
+И лучше выдумать не мог.
+Его пример другим наука;
+Но, боже мой, какая скука
+С больным сидеть и день и ночь,
+Не отходя ни шагу прочь!
+Какое низкое коварство
+Полуживого забавлять,
+Ему подушки поправлять,
+Печально подносить лекарство,
+Вздыхать и думать про себя:
+Когда же чёрт возьмёт тебя!»"
+        }
+      ]
+    },
+    {
+      id: "mobydick",
+      title: "Моби Дик, или Белый Кит",
+      author: "Герман Мелвилл",
+      year: 1851,
+      genre: "Приключения",
+      desc: "История моряка Измаила и одержимого капитана Ахава на китобойном судне «Пекод».",
+      isCustom: false,
+      chapters: [
+        {
+          title: "Глава 1. Мираж",
+          text: "Зовите меня Измаилом. Несколько лет тому назад — неважно, сколько именно, — имея в кошельке совсем немного денег и не находя на суше ничего, что могло бы меня удержать, я решил немного поплавать по белу свету и поглядеть на водную его часть.
+
+Это мой испытанный способ прогонять хандру и разгонять кровь. Всякий раз, как у меня на душе становится пасмурно, я понимаю, что пора отправляться в море."
+        }
+      ]
+    }
+  ];
+
+  // App State
+  let customBooks = storage.get("lanterna_custom_books", []);
+  let favorites = storage.get("lanterna_favorites", []);
+  let progressMap = storage.get("lanterna_progress", {}); // { bookId: { chapter: 0, percent: 0 } }
+  let prefs = storage.get("lanterna_prefs", {
+    theme: "sepia",
+    fontSize: 19,
+    fontFamily: "serif",
+    lineHeight: 1.75,
+    width: "medium"
+  });
+
+  let activeGenre = "Все";
+  let searchQuery = "";
+  let sortBy = "default";
+  let currentBook = null;
+  let currentChapterIdx = 0;
+
+  // Elements
+  const libraryView = document.getElementById("libraryView");
+  const readerView = document.getElementById("readerView");
+  const booksGrid = document.getElementById("booksGrid");
+  const searchInput = document.getElementById("searchInput");
+  const sortSelect = document.getElementById("sortSelect");
+  const genreTabs = document.getElementById("genreTabs");
+  const themeBtn = document.getElementById("themeBtn");
+
+  // Reader Elements
+  const readerAuthor = document.getElementById("readerAuthor");
+  const readerTitle = document.getElementById("readerTitle");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const readerContent = document.getElementById("readerContent");
+  const readerStatus = document.getElementById("readerStatus");
+  const prevChapterBtn = document.getElementById("prevChapterBtn");
+  const nextChapterBtn = document.getElementById("nextChapterBtn");
+  const progressTrack = document.getElementById("progressTrack");
+  const progressBar = document.getElementById("progressBar");
+
+  // Modal Elements
+  const bookModal = document.getElementById("bookModal");
+  const bookForm = document.getElementById("bookForm");
+  const modalTitle = document.getElementById("modalTitle");
+  const editBookId = document.getElementById("editBookId");
+  const bookTitleInput = document.getElementById("bookTitleInput");
+  const bookAuthorInput = document.getElementById("bookAuthorInput");
+  const bookGenreInput = document.getElementById("bookGenreInput");
+  const bookYearInput = document.getElementById("bookYearInput");
+  const bookDescInput = document.getElementById("bookDescInput");
+  const bookTextInput = document.getElementById("bookTextInput");
+  const bookFileInput = document.getElementById("bookFileInput");
+
+  // Helper: All Books
+  function getAllBooks() {
+    return [...customBooks, ...DEFAULT_BOOKS];
+  }
+
+  // Helper: Estimate reading time
+  function calcReadTime(chapters) {
+    const words = chapters.reduce((acc, ch) => acc + ch.text.split(/\s+/).filter(Boolean).length, 0);
+    return Math.max(1, Math.round(words / 180));
+  }
+
+  // Helper: Split raw text into chapters automatically
+  function parseChapters(rawText) {
+    const clean = rawText.replace(/
+/g, "
+").trim();
+    if (!clean) return [{ title: "Глава 1", text: "" }];
+
+    const lines = clean.split("
+");
+    const chapterRegex = /^(глава|часть|пролог|эпилог|chapter|part).{0,60}$/i;
+    const chapters = [];
+    let currentTitle = "Глава 1";
+    let buffer = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (chapterRegex.test(line) && buffer.join("").trim().length > 0) {
+        chapters.push({ title: currentTitle, text: buffer.join("
+").trim() });
+        currentTitle = line;
+        buffer = [];
+      } else if (chapterRegex.test(line) && chapters.length === 0 && buffer.join("").trim().length === 0) {
+        currentTitle = line;
+      } else {
+        buffer.push(lines[i]);
+      }
+    }
+    if (buffer.join("").trim().length > 0 || chapters.length === 0) {
+      chapters.push({ title: currentTitle, text: buffer.join("
+").trim() });
+    }
+    return chapters;
+  }
+
+  // Apply Preferences
+  function applyPrefs() {
+    document.body.setAttribute("data-theme", prefs.theme);
+    const themeNames = { sepia: "Сепия", light: "Светлая", dark: "Тёмная" };
+    themeBtn.textContent = "Тема: " + (themeNames[prefs.theme] || "Сепия");
+
+    document.documentElement.style.setProperty("--reader-size", prefs.fontSize + "px");
+    document.documentElement.style.setProperty("--reader-lh", prefs.lineHeight);
+    document.documentElement.style.setProperty(
+      "--font-reader",
+      prefs.fontFamily === "serif"
+        ? 'Georgia, "Times New Roman", serif'
+        : 'system-ui, -apple-system, sans-serif'
+    );
+
+    const widthMap = { narrow: "580px", medium: "720px", wide: "900px" };
+    const widthLabels = { narrow: "Узкая", medium: "Средняя", wide: "Широкая" };
+    document.documentElement.style.setProperty("--reader-width", widthMap[prefs.width] || "720px");
+
+    document.getElementById("fontFamilyBtn").textContent =
+      "Шрифт: " + (prefs.fontFamily === "serif" ? "С засечками" : "Без засечек");
+    document.getElementById("lineHeightBtn").textContent = "Интервал: " + prefs.lineHeight;
+    document.getElementById("widthBtn").textContent = "Ширина: " + (widthLabels[prefs.width] || "Средняя");
+
+    storage.set("lanterna_prefs", prefs);
+  }
+
+  // Render Library
+  function renderLibrary() {
+    let list = getAllBooks();
+
+    // Filter by genre / tab
+    if (activeGenre === "Избранное") {
+      list = list.filter(b => favorites.includes(b.id));
+    } else if (activeGenre === "Мои книги") {
+      list = list.filter(b => b.isCustom);
+    } else if (activeGenre !== "Все") {
+      list = list.filter(b => b.genre === activeGenre);
+    }
+
+    // Filter by search
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      list = list.filter(b =>
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.desc && b.desc.toLowerCase().includes(q))
+      );
+    }
+
+    // Sort
+    if (sortBy === "title") {
+      list.sort((a, b) => a.title.localeCompare(b.title, "ru"));
+    } else if (sortBy === "author") {
+      list.sort((a, b) => a.author.localeCompare(b.author, "ru"));
+    } else if (sortBy === "year") {
+      list.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+    }
+
+    booksGrid.innerHTML = "";
+
+    if (list.length === 0) {
+      booksGrid.innerHTML = '<div class="empty-state">Книги не найдены. Попробуйте изменить фильтр или добавьте свою книгу.</div>';
+      return;
+    }
+
+    list.forEach(book => {
+      const isFav = favorites.includes(book.id);
+      const prog = progressMap[book.id] || { chapter: 0, percent: 0 };
+      const totalChapters = book.chapters.length;
+      const overallPct = totalChapters > 1
+        ? Math.min(100, Math.round(((prog.chapter + prog.percent / 100) / totalChapters) * 100))
+        : prog.percent;
+
+      const card = document.createElement("div");
+      card.className = "book-card";
+      card.innerHTML = `
+        <div>
+          <div class="book-meta-top">
+            <div>
+              <span>${book.year ? book.year + " • " : ""}</span>
+              <span class="book-genre-tag">${escapeHtml(book.genre || "Классика")}</span>
+            </div>
+            <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${book.id}" title="В избранное">
+              ${isFav ? "★" : "☆"}
+            </button>
+          </div>
+          <h2 class="book-title">${escapeHtml(book.title)}</h2>
+          <div class="book-author">${escapeHtml(book.author)}</div>
+          <p class="book-desc">${escapeHtml(book.desc || "Загруженная пользователем книга.")}</p>
+        </div>
+        <div>
+          <div class="book-progress-bar" title="Прочитано: ${overallPct}%">
+            <div class="book-progress-fill" style="width:${overallPct}%"></div>
+          </div>
+          <div class="book-footer">
+            <span>${totalChapters} гл. • ${calcReadTime(book.chapters)} мин${overallPct > 0 ? " • " + overallPct + "%" : ""}</span>
+            <div class="card-actions">
+              ${book.isCustom ? `
+                <button class="btn" data-edit="${book.id}" title="Редактировать">✎</button>
+                <button class="btn btn-danger" data-del="${book.id}" title="Удалить">🗑</button>
+              ` : ""}
+              <button class="btn btn-primary" data-read="${book.id}">
+                ${overallPct > 0 && overallPct < 100 ? "Продолжить" : "Читать"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      booksGrid.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Open Reader
+  function openBook(bookId, chapterIdxOverride) {
+    const book = getAllBooks().find(b => b.id === bookId);
+    if (!book) return;
+    currentBook = book;
+
+    const saved = progressMap[book.id] || { chapter: 0, percent: 0 };
+    currentChapterIdx = typeof chapterIdxOverride === "number"
+      ? chapterIdxOverride
+      : Math.min(saved.chapter || 0, book.chapters.length - 1);
+
+    libraryView.style.display = "none";
+    readerView.style.display = "block";
+    progressTrack.style.display = "block";
+
+    readerAuthor.textContent = book.author;
+    readerTitle.textContent = book.title;
+
+    // Populate chapter selector
+    chapterSelect.innerHTML = "";
+    book.chapters.forEach((ch, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = ch.title || ("Глава " + (idx + 1));
+      chapterSelect.appendChild(opt);
+    });
+
+    renderChapter();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderChapter() {
+    if (!currentBook) return;
+    const ch = currentBook.chapters[currentChapterIdx] || currentBook.chapters[0];
+    chapterSelect.value = currentChapterIdx;
+
+    const paragraphs = ch.text.split(/
++/).filter(p => p.trim().length > 0);
+    readerContent.innerHTML = paragraphs.map(p => `<p>${escapeHtml(p.trim())}</p>`).join("");
+
+    prevChapterBtn.disabled = currentChapterIdx === 0;
+    nextChapterBtn.disabled = currentChapterIdx >= currentBook.chapters.length - 1;
+
+    updateScrollProgress();
+  }
+
+  function updateScrollProgress() {
+    if (!currentBook || readerView.style.display === "none") return;
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 100;
+
+    progressBar.style.width = pct + "%";
+    readerStatus.textContent = `Глава ${currentChapterIdx + 1} из ${currentBook.chapters.length} • ${pct}%`;
+
+    progressMap[currentBook.id] = {
+      chapter: currentChapterIdx,
+      percent: pct
+    };
+    storage.set("lanterna_progress", progressMap);
+  }
+
+  function closeReader() {
+    currentBook = null;
+    readerView.style.display = "none";
+    progressTrack.style.display = "none";
+    libraryView.style.display = "block";
+    renderLibrary();
+  }
+
+  // Events: Grid Actions
+  booksGrid.addEventListener("click", (e) => {
+    const readBtn = e.target.closest("[data-read]");
+    if (readBtn) {
+      openBook(readBtn.getAttribute("data-read"));
+      return;
+    }
+
+    const favBtn = e.target.closest("[data-fav]");
+    if (favBtn) {
+      const id = favBtn.getAttribute("data-fav");
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      storage.set("lanterna_favorites", favorites);
+      renderLibrary();
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del]");
+    if (delBtn) {
+      const id = delBtn.getAttribute("data-del");
+      if (confirm("Удалить эту книгу из библиотеки?")) {
+        customBooks = customBooks.filter(b => b.id !== id);
+        favorites = favorites.filter(f => f !== id);
+        delete progressMap[id];
+        storage.set("lanterna_custom_books", customBooks);
+        storage.set("lanterna_favorites", favorites);
+        storage.set("lanterna_progress", progressMap);
+        renderLibrary();
+      }
+      return;
+    }
+
+    const editBtn = e.target.closest("[data-edit]");
+    if (editBtn) {
+      const id = editBtn.getAttribute("data-edit");
+      const book = customBooks.find(b => b.id === id);
+      if (book) openModalForEdit(book);
+    }
+  });
+
+  // Events: Search, Sort, Tabs
+  searchInput.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderLibrary();
+  });
+
+  sortSelect.addEventListener("change", (e) => {
+    sortBy = e.target.value;
+    renderLibrary();
+  });
+
+  genreTabs.addEventListener("click", (e) => {
+    const tab = e.target.closest(".tab");
+    if (!tab) return;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeGenre = tab.getAttribute("data-genre");
+    renderLibrary();
+  });
+
+  // Events: Theme & Reader Settings
+  themeBtn.addEventListener("click", () => {
+    const order = ["sepia", "light", "dark"];
+    prefs.theme = order[(order.indexOf(prefs.theme) + 1) % order.length];
+    applyPrefs();
+  });
+
+  document.getElementById("fontDecBtn").addEventListener("click", () => {
+    prefs.fontSize = Math.max(14, prefs.fontSize - 1);
+    applyPrefs();
+  });
+
+  document.getElementById("fontIncBtn").addEventListener("click", () => {
+    prefs.fontSize = Math.min(28, prefs.fontSize + 1);
+    applyPrefs();
+  });
+
+  document.getElementById("fontFamilyBtn").addEventListener("click", () => {
+    prefs.fontFamily = prefs.fontFamily === "serif" ? "sans" : "serif";
+    applyPrefs();
+  });
+
+  document.getElementById("lineHeightBtn").addEventListener("click", () => {
+    const steps = [1.5, 1.75, 2.0];
+    prefs.lineHeight = steps[(steps.indexOf(prefs.lineHeight) + 1) % steps.length];
+    applyPrefs();
+  });
+
+  document.getElementById("widthBtn").addEventListener("click", () => {
+    const widths = ["narrow", "medium", "wide"];
+    prefs.width = widths[(widths.indexOf(prefs.width) + 1) % widths.length];
+    applyPrefs();
+  });
+
+  // Events: Reader Navigation
+  document.getElementById("backToLibBtn").addEventListener("click", closeReader);
+  document.getElementById("logoBtn").addEventListener("click", closeReader);
+
+  chapterSelect.addEventListener("change", (e) => {
+    currentChapterIdx = Number(e.target.value);
+    renderChapter();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  prevChapterBtn.addEventListener("click", () => {
+    if (currentChapterIdx > 0) {
+      currentChapterIdx--;
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  nextChapterBtn.addEventListener("click", () => {
+    if (currentBook && currentChapterIdx < currentBook.chapters.length - 1) {
+      currentChapterIdx++;
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+
+  // Events: Add / Edit Book Modal
+  function openModalForAdd() {
+    modalTitle.textContent = "Добавить свою книгу";
+    editBookId.value = "";
+    bookForm.reset();
+    bookModal.classList.add("open");
+  }
+
+  function openModalForEdit(book) {
+    modalTitle.textContent = "Редактировать книгу";
+    editBookId.value = book.id;
+    bookTitleInput.value = book.title;
+    bookAuthorInput.value = book.author;
+    bookGenreInput.value = book.genre || "Мои книги";
+    bookYearInput.value = book.year || "";
+    bookDescInput.value = book.desc || "";
+    bookTextInput.value = book.chapters.map(c => c.title + "
+
+" + c.text).join("
+
+");
+    bookModal.classList.add("open");
+  }
+
+  function closeModal() {
+    bookModal.classList.remove("open");
+  }
+
+  document.getElementById("openAddModalBtn").addEventListener("click", openModalForAdd);
+  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+  bookModal.addEventListener("click", (e) => {
+    if (e.target === bookModal) closeModal();
+  });
+
+  // File Upload (.txt and .fb2)
+  document.getElementById("fileDropZone").addEventListener("click", () => bookFileInput.click());
+
+  bookFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const content = evt.target.result;
+      const fileName = file.name.replace(/\.(txt|fb2|xml)$/i, "");
+
+      if (file.name.toLowerCase().endsWith(".fb2") || content.trim().startsWith("<?xml")) {
+        try {
+          const parser = new DOMParser();
+          const xml = parser.parseFromString(content, "text/xml");
+          const titleEl = xml.querySelector("title-info > book-title");
+          const firstName = xml.querySelector("title-info > author > first-name");
+          const lastName = xml.querySelector("title-info > author > last-name");
+          const annotation = xml.querySelector("title-info > annotation");
+
+          if (titleEl && !bookTitleInput.value) bookTitleInput.value = titleEl.textContent.trim();
+          const authorFull = [firstName?.textContent, lastName?.textContent].filter(Boolean).join(" ").trim();
+          if (authorFull && !bookAuthorInput.value) bookAuthorInput.value = authorFull;
+          if (annotation && !bookDescInput.value) bookDescInput.value = annotation.textContent.trim().slice(0, 200);
+
+          const sections = Array.from(xml.querySelectorAll("body > section"));
+          if (sections.length > 0) {
+            const extracted = sections.map((sec, idx) => {
+              const secTitle = sec.querySelector(":scope > title")?.textContent.trim().replace(/\s+/g, " ") || ("Глава " + (idx + 1));
+              const paras = Array.from(sec.querySelectorAll("p")).map(p => p.textContent.trim()).filter(Boolean);
+              return secTitle + "
+
+" + paras.join("
+
+");
+            }).join("
+
+");
+            bookTextInput.value = extracted;
+          } else {
+            const paras = Array.from(xml.querySelectorAll("body p")).map(p => p.textContent.trim()).filter(Boolean);
+            bookTextInput.value = paras.join("
+
+");
+          }
+        } catch (err) {
+          bookTextInput.value = content;
+        }
+      } else {
+        if (!bookTitleInput.value) bookTitleInput.value = fileName;
+        bookTextInput.value = content;
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  // Save Book
+  bookForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = bookTitleInput.value.trim();
+    const author = bookAuthorInput.value.trim();
+    const genre = bookGenreInput.value;
+    const year = bookYearInput.value ? Number(bookYearInput.value) : null;
+    const desc = bookDescInput.value.trim();
+    const rawText = bookTextInput.value.trim();
+
+    if (!title || !author || !rawText) return;
+
+    const chapters = parseChapters(rawText);
+    const existingId = editBookId.value;
+
+    if (existingId) {
+      const idx = customBooks.findIndex(b => b.id === existingId);
+      if (idx !== -1) {
+        customBooks[idx] = { ...customBooks[idx], title, author, genre, year, desc, chapters };
+      }
+      storage.set("lanterna_custom_books", customBooks);
+      closeModal();
+      renderLibrary();
+      openBook(existingId, 0);
+    } else {
+      const newId = "custom_" + Date.now();
+      const newBook = {
+        id: newId,
+        title,
+        author,
+        genre,
+        year,
+        desc: desc || "Добавлено пользователем",
+        isCustom: true,
+        chapters
+      };
+      customBooks.unshift(newBook);
+      storage.set("lanterna_custom_books", customBooks);
+      closeModal();
+      renderLibrary();
+      openBook(newId, 0);
+    }
+  });
+
+  // Backup Export / Import
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const payload = {
+      customBooks,
+      favorites,
+      progressMap,
+      prefs
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lanterna_backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  const importInput = document.getElementById("importInput");
+  document.getElementById("importBtn").addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const data = JSON.parse(evt.target.result);
+        if (Array.isArray(data.customBooks)) customBooks = data.customBooks;
+        if (Array.isArray(data.favorites)) favorites = data.favorites;
+        if (data.progressMap && typeof data.progressMap === "object") progressMap = data.progressMap;
+        if (data.prefs && typeof data.prefs === "object") prefs = { ...prefs, ...data.prefs };
+
+        storage.set("lanterna_custom_books", customBooks);
+        storage.set("lanterna_favorites", favorites);
+        storage.set("lanterna_progress", progressMap);
+        applyPrefs();
+        renderLibrary();
+        alert("Библиотека успешно восстановлена!");
+      } catch (err) {
+        alert("Не удалось прочитать файл резервной копии.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Init
+  applyPrefs();
+  renderLibrary();
+})();
+</script>
+</body>
+</html>
